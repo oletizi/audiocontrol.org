@@ -10,6 +10,9 @@ import { fetchFont } from './og/font';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
 
+// Height of the dimmed band behind share-card text over an image (lower third plus a margin).
+const LOWER_BAND_HEIGHT = 250;
+
 // Inter from Google Fonts (satori needs TTF, not woff2)
 const INTER_TTF_URL =
   'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZFhjQ.ttf';
@@ -119,14 +122,29 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           // Over an image, the text sits in the bottom third, just above the
           // wordmark, so the centre of the image stays clear.
           justifyContent: hasBackground ? 'flex-end' : 'center',
-          // A soft dark pool behind the text block; the image shows clear around it.
-          background: hasBackground
-            ? 'radial-gradient(ellipse 62% 44% at 28% 84%, rgba(10, 8, 6, 0.6) 0%, rgba(10, 8, 6, 0.48) 40%, rgba(10, 8, 6, 0.24) 70%, rgba(10, 8, 6, 0) 100%)'
-            : '#0a0a0a',
+          background: hasBackground ? 'transparent' : '#0a0a0a',
           padding: hasBackground ? '60px 80px 116px' : '60px 80px',
           fontFamily: 'Inter',
         },
         children: [
+          // Over an image, a vertical gradient confined to the lower third dims
+          // only the band behind the text; the rest of the image is untouched.
+          hasBackground
+            ? {
+                type: 'div',
+                props: {
+                  style: {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: `${LOWER_BAND_HEIGHT}px`,
+                    background:
+                      'linear-gradient(180deg, rgba(10, 8, 6, 0) 0%, rgba(10, 8, 6, 0.45) 30%, rgba(10, 8, 6, 0.65) 100%)',
+                  },
+                },
+              }
+            : null,
           {
             type: 'div',
             props: {
@@ -208,7 +226,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
               ],
             },
           },
-        ],
+        ].filter(Boolean),
       },
     },
     {
