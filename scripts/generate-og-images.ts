@@ -3,6 +3,8 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import type { PageConfig } from './og/page-config';
+import { loadPluginOgPages } from './og/plugin-pages';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
@@ -25,11 +27,9 @@ async function loadLogoDataUri(): Promise<string> {
   return `data:image/png;base64,${pngBuffer.toString('base64')}`;
 }
 
-interface PageConfig {
-  slug: string;
-  title: string;
-  subtitle?: string;
-  backgroundImage?: string; // Path relative to public/
+/** Absolute path of a file under the audiocontrol site's `public/` folder. */
+function publicPath(relative: string): string {
+  return join(rootDir, 'src/sites/audiocontrol/public', relative);
 }
 
 // Define pages that need OG images
@@ -39,70 +39,70 @@ const pages: PageConfig[] = [
     slug: 'index',
     title: 'audiocontrol.org',
     subtitle: 'Free Web Editors for Vintage Roland & Akai Samplers and Synthesizers',
-    backgroundImage: 'images/s330-screenshot.png',
+    backgroundImage: publicPath('images/s330-screenshot.png'),
   },
   // Blog posts
   {
     slug: 'blog-free-roland-s330-sampler-editor',
     title: 'A Free, Open Source Web Editor for the Roland S-330 Sampler',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   {
     slug: 'blog-roland-s-series-samplers',
     title: 'The Roland S-Series Samplers',
     subtitle: 'A Complete Guide to the S-330, S-550, S-770, and W-30',
-    backgroundImage: 'images/s550-thumbnail.jpg',
+    backgroundImage: publicPath('images/s550-thumbnail.jpg'),
   },
   {
     slug: 'blog-roland-s330-sampler-editor-feb-2026-update',
     title: "What's New in the Roland S-330 Web Editor",
     subtitle: 'February 2026 Update',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   // Hardware pages
   {
     slug: 'roland-s330',
     title: 'Roland S-330',
     subtitle: '12-bit Rack Sampler (1987)',
-    backgroundImage: 'images/s330-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-thumbnail.jpg'),
   },
   {
     slug: 'roland-s550',
     title: 'Roland S-550',
     subtitle: '12-bit Sampler with Video Output (1987)',
-    backgroundImage: 'images/s550-thumbnail.jpg',
+    backgroundImage: publicPath('images/s550-thumbnail.jpg'),
   },
   {
     slug: 'roland-s770',
     title: 'Roland S-770',
     subtitle: '16-bit Professional Sampler (1989)',
-    backgroundImage: 'images/s770-thumbnail.jpg',
+    backgroundImage: publicPath('images/s770-thumbnail.jpg'),
   },
   {
     slug: 'roland-w30',
     title: 'Roland W-30',
     subtitle: 'Music Workstation (1989)',
-    backgroundImage: 'images/w30-thumbnail.jpg',
+    backgroundImage: publicPath('images/w30-thumbnail.jpg'),
   },
   // Docs
   {
     slug: 'docs-roland-samplers-s-330',
     title: 'Roland S-330 Documentation',
     subtitle: 'Technical Reference & User Guide',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   // Accessories
   {
     slug: 'roland-s330-mu-1-mouse',
     title: 'Roland MU-1 Mouse',
     subtitle: 'Mouse Controller for S-330',
-    backgroundImage: 'images/mu-1-thumbnail.jpg',
+    backgroundImage: publicPath('images/mu-1-thumbnail.jpg'),
   },
   {
     slug: 'roland-s330-rc-100',
     title: 'Roland RC-100',
     subtitle: 'Remote Controller for S-330',
-    backgroundImage: 'images/rc-100-thumbnail.jpg',
+    backgroundImage: publicPath('images/rc-100-thumbnail.jpg'),
   },
 ];
 
@@ -230,7 +230,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
 
   if (page.backgroundImage) {
     // Composite text overlay on top of background image
-    const backgroundPath = join(rootDir, 'public', page.backgroundImage);
+    const backgroundPath = page.backgroundImage;
     const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
 
     png = await sharp(backgroundPath)
@@ -256,11 +256,15 @@ async function main(): Promise<void> {
   console.log('Loading logo...');
   const logoDataUri = await loadLogoDataUri();
 
-  for (const page of pages) {
+  const pluginPages = loadPluginOgPages(join(rootDir, 'src/sites/audiocontrol/content/plugins'));
+  for (const page of [...pages, ...pluginPages]) {
     await generateOgImage(page, fontData, logoDataUri);
   }
 
   console.log('\nDone!');
 }
 
-main().catch(console.error);
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});
