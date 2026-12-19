@@ -117,9 +117,9 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          // Dark only behind the text block on the left; the image shows clear on the right.
+          // A dark pool centred on the text block; the image shows clear around it.
           background: hasBackground
-            ? 'linear-gradient(90deg, rgba(10, 8, 6, 0.9) 0%, rgba(10, 8, 6, 0.8) 38%, rgba(10, 8, 6, 0.4) 56%, rgba(10, 8, 6, 0) 72%)'
+            ? 'radial-gradient(ellipse 62% 78% at 26% 52%, rgba(10, 8, 6, 0.88) 0%, rgba(10, 8, 6, 0.72) 45%, rgba(10, 8, 6, 0.3) 75%, rgba(10, 8, 6, 0) 100%)'
             : '#0a0a0a',
           padding: '60px 80px',
           fontFamily: 'Inter',
