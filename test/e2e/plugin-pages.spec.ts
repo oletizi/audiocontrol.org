@@ -10,6 +10,7 @@ import {
   releasePageUrl,
   type PluginFacts,
 } from '../../src/sites/audiocontrol/lib/plugins';
+import { pluginContentDir, pluginSlugs } from '../plugins/entry-slugs';
 
 /**
  * Runs against a running audiocontrol dev server (the Netlify adapter does
@@ -18,8 +19,8 @@ import {
  * PREVIEW_URL overrides the default address.
  */
 const baseUrl = process.env.PREVIEW_URL ?? 'http://localhost:4321';
-const contentDir = join(process.cwd(), 'src/sites/audiocontrol/content/plugins');
-const slugs = ['a-type-encoder', 'breathing-canyon', 'reverse-reverb'];
+const contentDir = pluginContentDir;
+const slugs = pluginSlugs();
 
 function facts(slug: string): PluginFacts {
   const source = readFileSync(join(contentDir, slug, 'index.md'), 'utf-8');

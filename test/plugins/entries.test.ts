@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { pluginFactsSchema } from '@/sites/audiocontrol/lib/plugins';
+import { pluginContentDir, pluginSlugs } from './entry-slugs';
 
-const contentDir = join(__dirname, '../../src/sites/audiocontrol/content/plugins');
-const slugs = ['a-type-encoder', 'breathing-canyon', 'reverse-reverb'];
+const contentDir = pluginContentDir;
+const slugs = pluginSlugs();
 
 function readEntry(slug: string): { frontmatter: Record<string, unknown>; body: string } {
   const source = readFileSync(join(contentDir, slug, 'index.md'), 'utf-8');

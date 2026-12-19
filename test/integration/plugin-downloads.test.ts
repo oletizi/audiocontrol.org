@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { downloadUrl, pluginFactsSchema } from '@/sites/audiocontrol/lib/plugins';
+import { pluginContentDir, pluginSlugs } from '../plugins/entry-slugs';
 
-const contentDir = join(__dirname, '../../src/sites/audiocontrol/content/plugins');
-const slugs = ['a-type-encoder', 'breathing-canyon', 'reverse-reverb'];
+const contentDir = pluginContentDir;
+const slugs = pluginSlugs();
 
 describe.each(slugs)('download link for %s', (slug) => {
   it('resolves to the release asset', async () => {
