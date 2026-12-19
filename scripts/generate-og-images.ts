@@ -119,7 +119,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           justifyContent: 'center',
           // A dark pool centred on the text block; the image shows clear around it.
           background: hasBackground
-            ? 'radial-gradient(ellipse 42% 52% at 25% 50%, rgba(10, 8, 6, 0.85) 0%, rgba(10, 8, 6, 0.65) 50%, rgba(10, 8, 6, 0.2) 80%, rgba(10, 8, 6, 0) 100%)'
+            ? 'radial-gradient(ellipse 48% 60% at 25% 50%, rgba(10, 8, 6, 0.6) 0%, rgba(10, 8, 6, 0.48) 40%, rgba(10, 8, 6, 0.24) 70%, rgba(10, 8, 6, 0) 100%)'
             : '#0a0a0a',
           padding: '60px 80px',
           fontFamily: 'Inter',
