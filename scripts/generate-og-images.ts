@@ -119,7 +119,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           justifyContent: 'center',
           // A dark pool centred on the text block; the image shows clear around it.
           background: hasBackground
-            ? 'radial-gradient(ellipse 62% 78% at 26% 52%, rgba(10, 8, 6, 0.88) 0%, rgba(10, 8, 6, 0.72) 45%, rgba(10, 8, 6, 0.3) 75%, rgba(10, 8, 6, 0) 100%)'
+            ? 'radial-gradient(ellipse 42% 52% at 25% 50%, rgba(10, 8, 6, 0.85) 0%, rgba(10, 8, 6, 0.65) 50%, rgba(10, 8, 6, 0.2) 80%, rgba(10, 8, 6, 0) 100%)'
             : '#0a0a0a',
           padding: '60px 80px',
           fontFamily: 'Inter',
@@ -141,6 +141,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                       fontSize: page.subtitle ? '52px' : '60px',
                       fontWeight: 700,
                       color: '#e0e0e0',
+                      textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                       lineHeight: 1.2,
                       maxWidth: hasBackground ? '640px' : '1000px',
                     },
@@ -155,6 +156,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                           fontSize: '32px',
                           fontWeight: 700,
                           color: '#b8aea2',
+                          textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                           lineHeight: 1.3,
                           maxWidth: hasBackground ? '600px' : '1000px',
                         },
@@ -195,7 +197,8 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                     style: {
                       fontSize: '24px',
                       fontWeight: 700,
-                      color: '#666666',
+                      color: hasBackground ? '#b8aea2' : '#666666',
+                      textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                     },
                     children: 'audiocontrol.org',
                   },
