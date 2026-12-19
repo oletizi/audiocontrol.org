@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '@/sites/audiocontrol/layouts/Layout.astro';
+import PluginCard from '@/sites/audiocontrol/components/plugins/PluginCard.astro';
+import { ACFX_REPO_URL } from '@/sites/audiocontrol/lib/plugins';
+
+const entries = (await getCollection('plugins')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout
+  title="Plugins — audiocontrol.org"
+  description="Experimental audio plugins for macOS from the acfx project: an A-type noise-reduction encoder and two reverbs. AU, VST3, CLAP and Standalone. Free downloads."
+  image="/images/og/plugins.png"
+>
+  <header class="page-header">
+    <p class="panel-label panel-label--accent">Experimental builds</p>
+    <h1 class="page-title">Plugins from the acfx project.</h1>
+    <p class="page-note">
+      Audio effects built on <a href={ACFX_REPO_URL}>acfx</a>, an open-source DSP platform.
+      macOS only for now — universal, signed and notarized. Each one is shared for feedback,
+      not finished.
+    </p>
+    <hr class="rule-ticked" />
+  </header>
+
+  <ul class="plugin-grid">
+    {entries.map((entry) => {
+      const { heroImage: _heroImage, shareImage, ...plugin } = entry.data;
+      return (
+        <li>
+          <PluginCard slug={entry.id} plugin={plugin} image={shareImage} />
+        </li>
+      );
+    })}
+  </ul>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 2.5rem 0 1.5rem;
+    max-width: 46rem;
+  }
+
+  .page-header .panel-label {
+    margin: 0 0 0.75rem;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+    margin: 0 0 0.85rem;
+  }
+
+  .page-note {
+    font-size: 1rem;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.55;
+    margin: 0 0 1.75rem;
+  }
+
+  .page-note a {
+    color: hsl(var(--primary));
+  }
+
+  .plugin-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 4rem;
+  }
+
+  @media (min-width: 900px) {
+    .plugin-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

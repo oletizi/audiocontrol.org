@@ -88,3 +88,36 @@ for (const slug of slugs) {
     }
   });
 }
+
+test.describe('plugins index and navigation', () => {
+  test('lists the three plugins in order, each linking to its page', async ({ page }) => {
+    await page.goto(`${baseUrl}/plugins/`);
+    const cards = page.locator('main a.plugin-card');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(0)).toHaveAttribute('href', '/plugins/a-type-encoder/');
+    await expect(cards.nth(1)).toHaveAttribute('href', '/plugins/breathing-canyon/');
+    await expect(cards.nth(2)).toHaveAttribute('href', '/plugins/reverse-reverb/');
+    await expect(cards.nth(0)).toContainText('A-Type Encoder');
+  });
+
+  test('declares the index share image', async ({ page }) => {
+    await page.goto(`${baseUrl}/plugins/`);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      'https://audiocontrol.org/images/og/plugins.png',
+    );
+  });
+
+  test('header links to the plugins index on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/`);
+    await expect(page.locator('#site-nav a[href="/plugins/"]')).toHaveText('Plugins');
+  });
+
+  test('header links to the plugins index from the phone menu', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`${baseUrl}/`);
+    await page.locator('.nav-toggle').click();
+    await expect(page.locator('#site-nav a[href="/plugins/"]')).toBeVisible();
+  });
+});
