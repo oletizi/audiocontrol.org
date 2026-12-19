@@ -116,12 +116,14 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          // A dark pool centred on the text block; the image shows clear around it.
+          // Over an image, the text sits in the bottom third, just above the
+          // wordmark, so the centre of the image stays clear.
+          justifyContent: hasBackground ? 'flex-end' : 'center',
+          // A soft dark pool behind the text block; the image shows clear around it.
           background: hasBackground
-            ? 'radial-gradient(ellipse 48% 60% at 25% 50%, rgba(10, 8, 6, 0.6) 0%, rgba(10, 8, 6, 0.48) 40%, rgba(10, 8, 6, 0.24) 70%, rgba(10, 8, 6, 0) 100%)'
+            ? 'radial-gradient(ellipse 62% 44% at 28% 84%, rgba(10, 8, 6, 0.6) 0%, rgba(10, 8, 6, 0.48) 40%, rgba(10, 8, 6, 0.24) 70%, rgba(10, 8, 6, 0) 100%)'
             : '#0a0a0a',
-          padding: '60px 80px',
+          padding: hasBackground ? '60px 80px 116px' : '60px 80px',
           fontFamily: 'Inter',
         },
         children: [
@@ -131,19 +133,19 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
               style: {
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '20px',
+                gap: hasBackground ? '12px' : '20px',
               },
               children: [
                 {
                   type: 'div',
                   props: {
                     style: {
-                      fontSize: page.subtitle ? '52px' : '60px',
+                      fontSize: hasBackground ? '46px' : page.subtitle ? '52px' : '60px',
                       fontWeight: 700,
                       color: '#e0e0e0',
                       textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                       lineHeight: 1.2,
-                      maxWidth: hasBackground ? '640px' : '1000px',
+                      maxWidth: hasBackground ? '1040px' : '1000px',
                     },
                     children: page.title,
                   },
@@ -153,12 +155,12 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                       type: 'div',
                       props: {
                         style: {
-                          fontSize: '32px',
+                          fontSize: hasBackground ? '28px' : '32px',
                           fontWeight: 700,
                           color: '#b8aea2',
                           textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                           lineHeight: 1.3,
-                          maxWidth: hasBackground ? '600px' : '1000px',
+                          maxWidth: hasBackground ? '1040px' : '1000px',
                         },
                         children: page.subtitle,
                       },
