@@ -37,6 +37,9 @@ each page carries a short "built on acfx" note, nothing more.
 - Below the fold: what it does, install steps, known limits where the release lists them,
   how to give feedback, and a short "built on acfx" note linking to the repo and to the
   release page (for release notes and older builds).
+- **Feedback goes to GitHub issues** on `audiocontrol-org/acfx` (user decision): a "Send
+  feedback" link opens a new issue with the title pre-filled with the plugin name
+  (`…/issues/new?title=<Plugin name>: `), derived from the entry, not typed by hand.
 - A per-plugin social share image (Open Graph / Twitter `summary_large_image`) so shared
   links unfurl with the plugin's name and picture, not the generic site card.
 
@@ -45,6 +48,8 @@ each page carries a short "built on acfx" note, nothing more.
 - No audio or video demos in this pass. The page layout leaves a natural place to add a
   clip later; nothing is built for it now.
 - No acfx platform explainer, effect/lab catalogue, or training content.
+- No homepage entry yet (user decision): the plugins are reached through the header
+  **Plugins** link and the `/plugins/` index only.
 - No Windows/Linux builds, no self-hosted downloads, no download analytics.
 - No change to acfx itself or its releases.
 
@@ -155,7 +160,9 @@ What it does · Install · Known limits · Feedback · Built on acfx
 
 ### Images
 
-- **A-Type Encoder**: the real plugin screenshot supplied by the user (1860×1484). Crop
+- **A-Type Encoder**: the real plugin screenshot supplied by the user (1860×1484; the
+  first implementation step copies it from the conversation upload into
+  `content/plugins/a-type-encoder/`). Crop
   off the bottom status strip ("real-time: unmeasured on this machine") and the thin
   right-edge border. A "Preset" hover tooltip covers part of the preset name; if no clean
   retake arrives, the share card crops below the header and the page uses the full shot.
@@ -164,12 +171,26 @@ What it does · Install · Known limits · Feedback · Built on acfx
 - **Reverse Reverb**: a generated underwater view looking up into a whirlpool.
 - Generated images come from the existing feature-image pipeline (`/feature-image`), with
   no text in the image. They are marked `heroImageKind: illustration`.
+- **The user approves the generated images before the pages ship** (user decision). Image
+  generation runs first in the plan; options go to the user for a pick while the rest of the
+  build proceeds, and the pages do not ship until the picks are in.
 
 ### Share images
+
+*Designer's call:* the OG script reads each plugin's `index.md` frontmatter (via the
+`yaml` package already in `package.json`) and resolves the co-located hero image, so name,
+tagline and image have one source of truth; an entry it cannot read fails the script. The
+script is already 266 lines, so the plugin-reading part goes in its own module.
 
 Add one entry per plugin page (and one for `/plugins/`) to
 `scripts/generate-og-images.ts`, using each hero image as the background and the plugin
 name + tagline as code-rendered text. Add the pages to `og-preview.astro`.
+
+### Process
+
+*Designer's call:* this design doc and its superpowers plan (`docs/superpowers/plans/`)
+take the place of the `docs/1.0/001-IN-PROGRESS/<slug>/` PRD and workplan, following the
+user's choice of superpowers as the canonical discipline. Work stays on `feature/acfx`.
 
 ## Left to the builder
 
