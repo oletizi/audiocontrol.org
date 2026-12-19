@@ -120,8 +120,9 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
+          // Dark only behind the text block on the left; the image shows clear on the right.
           background: hasBackground
-            ? 'radial-gradient(ellipse 120% 100% at 30% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0.2) 70%, transparent 100%)'
+            ? 'linear-gradient(90deg, rgba(10, 8, 6, 0.9) 0%, rgba(10, 8, 6, 0.8) 38%, rgba(10, 8, 6, 0.4) 56%, rgba(10, 8, 6, 0) 72%)'
             : '#0a0a0a',
           padding: '60px 80px',
           fontFamily: 'Inter',
@@ -144,7 +145,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                       fontWeight: 700,
                       color: '#e0e0e0',
                       lineHeight: 1.2,
-                      maxWidth: '1000px',
+                      maxWidth: hasBackground ? '640px' : '1000px',
                     },
                     children: page.title,
                   },
@@ -156,8 +157,9 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                         style: {
                           fontSize: '32px',
                           fontWeight: 700,
-                          color: '#666666',
+                          color: '#b8aea2',
                           lineHeight: 1.3,
+                          maxWidth: hasBackground ? '600px' : '1000px',
                         },
                         children: page.subtitle,
                       },
