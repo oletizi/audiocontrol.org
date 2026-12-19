@@ -25,8 +25,7 @@ const isIllustration = plugin.heroImageKind === 'illustration';
       Download for macOS
     </a>
     <p class="plugin-download-meta">
-      {plugin.formats.join(' · ')} — universal, signed and notarized.
-      <span class="nowrap">Released {plugin.release.date}.</span>
+      {plugin.formats.join(' · ')}
     </p>
     <p class="plugin-download-note">
       Shared for feedback, not a finished product.
@@ -126,9 +125,6 @@ const isIllustration = plugin.heroImageKind === 'illustration';
     color: hsl(var(--muted-foreground));
   }
 
-  .nowrap {
-    white-space: nowrap;
-  }
 
   .plugin-download-note {
     margin: 0;
