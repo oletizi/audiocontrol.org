@@ -1,0 +1,164 @@
+---
+import {
+  ACFX_REPO_URL,
+  feedbackUrl,
+  releasePageUrl,
+  type PluginFacts,
+} from '@/sites/audiocontrol/lib/plugins';
+
+interface Props {
+  plugin: PluginFacts;
+}
+
+const { plugin } = Astro.props;
+const limits = plugin.knownLimits ?? [];
+---
+
+<div class="plugin-details">
+  <article class="plugin-about">
+    <h2>What it does</h2>
+    <div class="plugin-prose">
+      <slot />
+    </div>
+  </article>
+
+  <aside class="plugin-side" aria-label="Install and feedback">
+    <section>
+      <h2>Install</h2>
+      <p>Unzip, then copy each bundle into its folder:</p>
+      <dl class="install-list">
+        {plugin.installDirs.map(({ format, dir }) => (
+          <div>
+            <dt>{format}</dt>
+            <dd><code>{dir}</code></dd>
+          </div>
+        ))}
+      </dl>
+      <p>Restart your DAW or rescan plug-ins. The build is notarized, so macOS opens it without a warning.</p>
+    </section>
+
+    {limits.length > 0 && (
+      <section>
+        <h2>Known limits</h2>
+        <ul class="limits">
+          {limits.map((limit) => <li>{limit}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <section>
+      <h2>Send feedback</h2>
+      <p>Tell me what sounds good and what needs work. Feedback goes to the acfx issue tracker on GitHub.</p>
+      <a class="side-link" href={feedbackUrl(plugin.name)}>Open an issue about {plugin.name}</a>
+    </section>
+
+    <section>
+      <h2>Built on acfx</h2>
+      <p>
+        acfx is an open-source audio DSP platform: one effect source that builds as a desktop
+        app, a DAW plugin and microcontroller firmware. GPL-3.0.
+      </p>
+      <a class="side-link" href={ACFX_REPO_URL}>acfx on GitHub</a>
+      <a class="side-link" href={releasePageUrl(plugin.release.tag)}>Release notes and older builds</a>
+    </section>
+  </aside>
+</div>
+
+<style>
+  .plugin-details {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 2.5rem 0 4rem;
+    border-top: var(--rule-hairline) solid hsl(var(--border));
+  }
+
+  @media (min-width: 960px) {
+    .plugin-details {
+      grid-template-columns: minmax(0, var(--measure-reading)) minmax(16rem, 24rem);
+      justify-content: space-between;
+    }
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: hsl(var(--foreground));
+    margin: 0 0 1rem;
+  }
+
+  .plugin-prose {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: hsl(var(--foreground) / 0.88);
+  }
+
+  .plugin-prose :global(p) {
+    margin: 0 0 1.1rem;
+  }
+
+  .plugin-prose :global(strong) {
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+
+  .plugin-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .plugin-side section {
+    padding-top: 1.25rem;
+    border-top: var(--rule-hairline) solid hsl(var(--border));
+  }
+
+  .plugin-side p {
+    margin: 0 0 0.75rem;
+  }
+
+  .install-list {
+    margin: 0 0 0.75rem;
+  }
+
+  .install-list div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+  }
+
+  .install-list dt {
+    color: hsl(var(--foreground));
+  }
+
+  .install-list dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .install-list code {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .limits {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .limits li + li {
+    margin-top: 0.5rem;
+  }
+
+  .side-link {
+    display: block;
+    color: hsl(var(--primary));
+    margin-top: 0.35rem;
+  }
+</style>
