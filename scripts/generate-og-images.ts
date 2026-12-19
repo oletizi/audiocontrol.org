@@ -5,17 +5,14 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { PageConfig } from './og/page-config';
 import { loadPluginOgPages } from './og/plugin-pages';
+import { fetchFont } from './og/font';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
 
-// Fetch Inter font from Google Fonts (satori needs TTF, not woff2)
-async function loadInterFont(): Promise<ArrayBuffer> {
-  const response = await fetch(
-    'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZFhjQ.ttf'
-  );
-  return response.arrayBuffer();
-}
+// Inter from Google Fonts (satori needs TTF, not woff2)
+const INTER_TTF_URL =
+  'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZFhjQ.ttf';
 
 // Convert favicon SVG to PNG data URI for embedding in satori
 async function loadLogoDataUri(): Promise<string> {
@@ -253,7 +250,7 @@ async function main(): Promise<void> {
   console.log('Generating OG images...\n');
 
   console.log('Loading font...');
-  const fontData = await loadInterFont();
+  const fontData = await fetchFont(INTER_TTF_URL);
 
   console.log('Loading logo...');
   const logoDataUri = await loadLogoDataUri();
