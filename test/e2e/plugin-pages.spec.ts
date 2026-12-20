@@ -84,11 +84,17 @@ for (const slug of slugs) {
       await expect(status).toBeInViewport();
     });
 
-    test('on a phone, download is visible without scrolling and nothing overflows', async ({ page }) => {
+    test('on a phone, the hero image is above the fold and above the downloads, and nothing overflows', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(url);
-      for (const build of plugin.builds) {
-        await expect(page.getByRole('link', { name: `Download for ${build.platform}` })).toBeInViewport();
+      const image = page.locator('.plugin-hero-frame img');
+      await expect(image).toBeInViewport({ ratio: 1 });
+      const imageBox = await image.boundingBox();
+      const downloadsBox = await page.locator('.plugin-downloads').boundingBox();
+      expect(imageBox).not.toBeNull();
+      expect(downloadsBox).not.toBeNull();
+      if (imageBox && downloadsBox) {
+        expect(downloadsBox.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height);
       }
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth).toBeLessThanOrEqual(375);

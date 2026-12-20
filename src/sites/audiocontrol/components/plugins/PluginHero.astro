@@ -13,14 +13,16 @@ const isIllustration = plugin.heroImageKind === 'illustration';
 ---
 
 <section class="plugin-hero" aria-labelledby="plugin-name">
-  <div class="plugin-hero-text">
+  <div class="plugin-hero-head">
     <p class="plugin-status panel-label panel-label--accent">
       <span class="signal-led" aria-hidden="true"></span>
       Experimental build
     </p>
     <h1 id="plugin-name" class="plugin-name">{plugin.name}</h1>
     <p class="plugin-tagline">{plugin.tagline}</p>
+  </div>
 
+  <div class="plugin-hero-get">
     <ul class="plugin-downloads" aria-label="Downloads">
       {plugin.builds.map((build, i) => (
         <li class="plugin-build" data-platform={build.platform}>
@@ -77,20 +79,38 @@ const isIllustration = plugin.heroImageKind === 'illustration';
 </section>
 
 <style>
+  /* Stacked: name, then the image, then the downloads, so the image is above
+     the fold on a phone. Two columns: name over downloads on the left, the
+     image beside them on the right. */
   .plugin-hero {
     display: grid;
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'head'
+      'figure'
+      'get';
     gap: 2rem;
     padding: 2.5rem 0 3rem;
-    align-items: center;
   }
+
+  .plugin-hero-head { grid-area: head; }
+  .plugin-hero-get { grid-area: get; }
+  .plugin-hero-figure { grid-area: figure; }
 
   @media (min-width: 960px) {
     .plugin-hero {
       grid-template-columns: minmax(20rem, 5fr) 7fr;
-      gap: 3.5rem;
+      grid-template-rows: 1fr 1fr;
+      grid-template-areas:
+        'head figure'
+        'get figure';
+      gap: 2rem 3.5rem;
       padding: 3.5rem 0 4rem;
     }
+
+    .plugin-hero-head { align-self: end; }
+    .plugin-hero-get { align-self: start; }
+    .plugin-hero-figure { align-self: center; }
   }
 
   .plugin-status {
@@ -115,7 +135,7 @@ const isIllustration = plugin.heroImageKind === 'illustration';
     line-height: 1.5;
     color: hsl(var(--foreground) / 0.82);
     max-width: 28rem;
-    margin: 0 0 2rem;
+    margin: 0;
   }
 
   .plugin-downloads {
