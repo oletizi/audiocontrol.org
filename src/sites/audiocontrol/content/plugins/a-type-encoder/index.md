@@ -1,7 +1,7 @@
 ---
 name: A-Type Encoder
 tagline: A four-band A-type noise-reduction encoder, as a plugin.
-description: "An experimental A-type four-band noise-reduction encoder for macOS. AU, VST3 and CLAP; universal, signed and notarized. Free download from the acfx project."
+description: "An experimental A-type four-band noise-reduction encoder for macOS. AU, VST3 and CLAP. Free download from the acfx project."
 status: experimental
 platform: macOS
 formats: [AU, VST3, CLAP]
