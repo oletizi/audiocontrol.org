@@ -11,19 +11,20 @@ name: Test Plugin
 tagline: A test tagline.
 description: A test description.
 status: experimental
-platform: macOS
-formats: [AU]
 release:
   tag: test-2026-01-01
-  asset: test.zip
   date: "2026-01-01"
+builds:
+  - platform: macOS
+    asset: test.zip
+    formats: [AU]
+    installDirs:
+      - format: AU
+        dir: ~/Library/Audio/Plug-Ins/Components/
 heroImage: ./hero.png
 shareImage: ./share.png
 heroImageKind: screenshot
 heroAlt: A test image.
-installDirs:
-  - format: AU
-    dir: ~/Library/Audio/Plug-Ins/Components/
 order: 1
 ---
 

@@ -7,7 +7,7 @@ import type { PageConfig } from './page-config';
 const INDEX_PAGE: PageConfig = {
   slug: 'plugins',
   title: 'Plugins',
-  subtitle: 'Experimental audio plugins for macOS from the acfx project',
+  subtitle: 'Experimental audio plugins from the acfx project',
 };
 
 function readFrontmatter(entryDir: string): Record<string, unknown> {

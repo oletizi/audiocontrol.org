@@ -9,7 +9,7 @@ const entries = (await getCollection('plugins')).sort((a, b) => a.data.order - b
 
 <Layout
   title="Plugins — audiocontrol.org"
-  description="Experimental audio plugins for macOS from the acfx project: an A-type noise-reduction encoder and two reverbs. AU, VST3, CLAP and Standalone. Free downloads."
+  description="Experimental audio plugins for macOS and Linux from the acfx project: an A-type noise-reduction encoder and two reverbs. AU, VST3, CLAP and Standalone. Free downloads."
   image="/images/og/plugins.png"
 >
   <header class="page-header">
@@ -17,7 +17,7 @@ const entries = (await getCollection('plugins')).sort((a, b) => a.data.order - b
     <h1 class="page-title">Plugins from the acfx project.</h1>
     <p class="page-note">
       Audio effects built on <a href={ACFX_REPO_URL}>acfx</a>, an open-source DSP platform.
-      macOS only for now. Each one is shared for feedback,
+      Built for macOS, and some for Linux. Each one is shared for feedback,
       not finished.
     </p>
     <hr class="rule-ticked" />

@@ -1,6 +1,7 @@
 ---
 import {
   ACFX_REPO_URL,
+  buildLabel,
   feedbackUrl,
   releasePageUrl,
   type PluginFacts,
@@ -25,16 +26,21 @@ const limits = plugin.knownLimits ?? [];
   <aside class="plugin-side" aria-label="Install and feedback">
     <section>
       <h2>Install</h2>
-      <p>Unzip, then copy each bundle into its folder:</p>
-      <dl class="install-list">
-        {plugin.installDirs.map(({ format, dir }) => (
-          <div>
-            <dt>{format}</dt>
-            <dd><code>{dir}</code></dd>
-          </div>
-        ))}
-      </dl>
-      <p>Restart your DAW or rescan plug-ins.</p>
+      <p>Unzip, then copy each bundle into its folder. Restart your DAW or rescan plug-ins.</p>
+      {plugin.builds.map((build) => (
+        <div class="install-build">
+          <h3>{buildLabel(build)}</h3>
+          {build.requirements && <p class="install-needs">{build.requirements}</p>}
+          <dl class="install-list">
+            {build.installDirs.map(({ format, dir }) => (
+              <div>
+                <dt>{format}</dt>
+                <dd><code>{dir}</code></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
     </section>
 
     {limits.length > 0 && (
@@ -98,6 +104,10 @@ const limits = plugin.knownLimits ?? [];
     margin: 0 0 1.1rem;
   }
 
+  .plugin-prose :global(a) {
+    color: hsl(var(--primary));
+  }
+
   .plugin-prose :global(strong) {
     color: hsl(var(--foreground));
     font-weight: 600;
@@ -121,8 +131,25 @@ const limits = plugin.knownLimits ?? [];
     margin: 0 0 0.75rem;
   }
 
+  .install-build + .install-build {
+    margin-top: 1rem;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: hsl(var(--primary));
+    margin: 0 0 0.35rem;
+  }
+
+  .plugin-side .install-needs {
+    font-size: 0.875rem;
+    margin: 0 0 0.25rem;
+  }
+
   .install-list {
-    margin: 0 0 0.75rem;
+    margin: 0;
   }
 
   .install-list div {

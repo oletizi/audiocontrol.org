@@ -3,23 +3,24 @@ name: Reverse Reverb
 tagline: Captured, reversed reverb — the swell before the note.
 description: "An experimental reverse-reverb plugin for macOS: block and granular reverse, pitch shifting, a modulated filter and swappable reverb tanks. AU, VST3 and Standalone. Free download."
 status: experimental
-platform: macOS
-formats: [AU, VST3, Standalone]
 release:
   tag: acfx-plugins-readme-2026-08-27
-  asset: acfx_plugin_reverse_reverb-macOS.zip
   date: "2026-08-27"
+builds:
+  - platform: macOS
+    asset: acfx_plugin_reverse_reverb-macOS.zip
+    formats: [AU, VST3, Standalone]
+    installDirs:
+      - format: AU
+        dir: ~/Library/Audio/Plug-Ins/Components/
+      - format: VST3
+        dir: ~/Library/Audio/Plug-Ins/VST3/
+      - format: Standalone
+        dir: anywhere, e.g. /Applications — double-click to run without a DAW
 heroImage: ./hero.png
 shareImage: ./hero.png
 heroImageKind: illustration
 heroAlt: "Illustration: looking up through dark water into a whirlpool spiralling around a bright core."
-installDirs:
-  - format: AU
-    dir: ~/Library/Audio/Plug-Ins/Components/
-  - format: VST3
-    dir: ~/Library/Audio/Plug-Ins/VST3/
-  - format: Standalone
-    dir: anywhere, e.g. /Applications — double-click to run without a DAW
 knownLimits:
   - "Block mode is latent by design: it commits a phrase, then plays the swell, so latency equals the window length. Granular mode is near-real-time."
 order: 3

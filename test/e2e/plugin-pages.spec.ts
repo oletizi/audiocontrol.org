@@ -35,11 +35,21 @@ for (const slug of slugs) {
     const plugin = facts(slug);
     const url = `${baseUrl}/plugins/${slug}/`;
 
-    test('download link points straight at the release asset', async ({ page }) => {
+    test('each build has a download key pointing straight at its release asset', async ({ page }) => {
       await page.goto(url);
-      const link = page.getByRole('link', { name: /download for macos/i });
-      await expect(link).toHaveAttribute('href', downloadUrl(plugin.release));
-      await expect(link).toHaveAttribute('download', '');
+      await expect(page.locator('a.plugin-download')).toHaveCount(plugin.builds.length);
+      for (const build of plugin.builds) {
+        const link = page.getByRole('link', { name: `Download for ${build.platform}` });
+        await expect(link).toHaveAttribute('href', downloadUrl(plugin.release.tag, build.asset));
+        await expect(link).toHaveAttribute('download', '');
+      }
+    });
+
+    test('lights exactly one download key, the first build on a Mac', async ({ page }) => {
+      await page.goto(url);
+      const lit = page.locator('a.plugin-download.is-primary');
+      await expect(lit).toHaveCount(1);
+      await expect(lit).toHaveText(`Download for ${plugin.builds[0].platform}`);
     });
 
     test('links to feedback, the release notes and the acfx repo', async ({ page }) => {
@@ -49,10 +59,13 @@ for (const slug of slugs) {
       await expect(page.locator(`a[href="${ACFX_REPO_URL}"]`).first()).toBeVisible();
     });
 
-    test('shows every install folder and known limit', async ({ page }) => {
+    test('shows install folders and requirements for every build, and known limits', async ({ page }) => {
       await page.goto(url);
       const text = await page.locator('main').innerText();
-      for (const { dir } of plugin.installDirs) expect(text).toContain(dir);
+      for (const build of plugin.builds) {
+        for (const { dir } of build.installDirs) expect(text).toContain(dir);
+        if (build.requirements) expect(text).toContain(build.requirements);
+      }
       for (const limit of plugin.knownLimits ?? []) expect(text).toContain(limit);
     });
 
@@ -74,10 +87,24 @@ for (const slug of slugs) {
     test('on a phone, download is visible without scrolling and nothing overflows', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto(url);
-      await expect(page.getByRole('link', { name: /download for macos/i })).toBeInViewport();
+      for (const build of plugin.builds) {
+        await expect(page.getByRole('link', { name: `Download for ${build.platform}` })).toBeInViewport();
+      }
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth).toBeLessThanOrEqual(375);
     });
+
+    if (plugin.builds.some((b) => b.platform === 'Linux')) {
+      test('lights the Linux key for a Linux visitor', async ({ browser }) => {
+        const context = await browser.newContext({
+          userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+        });
+        const page = await context.newPage();
+        await page.goto(url);
+        await expect(page.locator('a.plugin-download.is-primary')).toHaveText('Download for Linux');
+        await context.close();
+      });
+    }
 
     if (plugin.heroImageKind === 'illustration') {
       test('labels an illustration as an illustration', async ({ page }) => {

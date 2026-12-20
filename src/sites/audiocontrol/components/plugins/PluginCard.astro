@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import type { PluginFacts } from '@/sites/audiocontrol/lib/plugins';
+import { pluginFormats, pluginPlatforms, type PluginFacts } from '@/sites/audiocontrol/lib/plugins';
 
 interface Props {
   slug: string;
@@ -18,7 +18,7 @@ const { slug, plugin, image } = Astro.props;
     <Image src={image} alt="" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
   </div>
   <div class="plugin-card-content">
-    <p class="plugin-card-meta">{plugin.formats.join(' · ')}</p>
+    <p class="plugin-card-meta">{pluginPlatforms(plugin).join(' and ')} · {pluginFormats(plugin).join(' · ')}</p>
     <h2 class="plugin-card-title">{plugin.name}</h2>
     <p class="plugin-card-tagline">{plugin.tagline}</p>
   </div>

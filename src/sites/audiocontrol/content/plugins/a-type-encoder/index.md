@@ -1,28 +1,40 @@
 ---
 name: A-Type Encoder
 tagline: A four-band A-type noise-reduction encoder, as a plugin.
-description: "An experimental A-type four-band noise-reduction encoder for macOS. AU, VST3 and CLAP. Free download from the acfx project."
+description: "An experimental A-type four-band noise-reduction encoder for macOS and Linux. AU, VST3 and CLAP. Free download from the acfx project."
 status: experimental
-platform: macOS
-formats: [AU, VST3, CLAP]
 release:
   tag: a-type-encoder-2026-12-19
-  asset: acfx_plugin_a_type_encoder-macOS.zip
   date: "2026-12-19"
+builds:
+  - platform: macOS
+    asset: acfx_plugin_a_type_encoder-macOS.zip
+    formats: [AU, VST3, CLAP]
+    installDirs:
+      - format: AU
+        dir: ~/Library/Audio/Plug-Ins/Components/
+      - format: VST3
+        dir: ~/Library/Audio/Plug-Ins/VST3/
+      - format: CLAP
+        dir: ~/Library/Audio/Plug-Ins/CLAP/
+  - platform: Linux
+    arch: x86-64
+    asset: acfx_plugin_a_type_encoder-Linux-x86_64.zip
+    formats: [VST3, CLAP]
+    installDirs:
+      - format: VST3
+        dir: ~/.vst3/
+      - format: CLAP
+        dir: ~/.clap/
+    requirements: "Needs glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+), plus fontconfig and freetype."
 heroImage: ./hero.png
 shareImage: ./share.png
 heroImageKind: screenshot
 heroAlt: "The A-Type Encoder panel: input and output meters, a reference-level meter, an NR in-out button, four lit band buttons from below 80 Hz to above 9.6 kHz, and input, amount and output knobs."
-installDirs:
-  - format: AU
-    dir: ~/Library/Audio/Plug-Ins/Components/
-  - format: VST3
-    dir: ~/Library/Audio/Plug-Ins/VST3/
-  - format: CLAP
-    dir: ~/Library/Audio/Plug-Ins/CLAP/
 knownLimits:
   - "A CLAP host's own bypass is a hard switch and plays the input without Level match. Use the plugin's NR in-out instead."
   - "At extreme Input and Output settings, Level match can raise NR out above 0 dBFS. It only ever matches what NR in already plays at."
+  - "The Linux build loads and processes audio on Ubuntu 22.04 and Debian 12, but its panel has not yet been tried by hand in a Linux DAW. Reports welcome."
 order: 1
 ---
 

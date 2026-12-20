@@ -21,17 +21,44 @@ const isIllustration = plugin.heroImageKind === 'illustration';
     <h1 id="plugin-name" class="plugin-name">{plugin.name}</h1>
     <p class="plugin-tagline">{plugin.tagline}</p>
 
-    <a class="plugin-download" href={downloadUrl(plugin.release)} download>
-      Download for macOS
-    </a>
-    <p class="plugin-download-meta">
-      {plugin.formats.join(' · ')}
-    </p>
+    <ul class="plugin-downloads" aria-label="Downloads">
+      {plugin.builds.map((build, i) => (
+        <li class="plugin-build" data-platform={build.platform}>
+          <a
+            class:list={['plugin-download', { 'is-primary': i === 0 }]}
+            href={downloadUrl(plugin.release.tag, build.asset)}
+            download
+          >
+            Download for {build.platform}
+          </a>
+          <span class="plugin-download-meta">
+            {build.arch && <>{build.arch} · </>}{build.formats.join(' · ')}
+          </span>
+        </li>
+      ))}
+    </ul>
     <p class="plugin-download-note">
       Shared for feedback, not a finished product.
       <a href={releasePageUrl(plugin.release.tag)}>Release notes on GitHub</a>
     </p>
   </div>
+
+  {plugin.builds.length > 1 && (
+    <script is:inline>
+      /* Light the key for the visitor's own system; with no match the first build stays lit. */
+      (function () {
+        var ua = navigator.userAgent;
+        var platform = /Linux/.test(ua) && !/Android/.test(ua) ? 'Linux' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : null;
+        if (!platform) return;
+        var list = document.currentScript.parentElement.querySelector('.plugin-downloads');
+        var match = list.querySelector('[data-platform="' + platform + '"] .plugin-download');
+        if (!match) return;
+        list.querySelectorAll('.plugin-download').forEach(function (a) { a.classList.remove('is-primary'); });
+        match.classList.add('is-primary');
+        list.prepend(match.parentElement);
+      })();
+    </script>
+  )}
 
   <figure class:list={['plugin-hero-figure', { 'is-illustration': isIllustration }]}>
     <div class="plugin-hero-frame">
@@ -91,7 +118,24 @@ const isIllustration = plugin.heroImageKind === 'illustration';
     margin: 0 0 2rem;
   }
 
-  /* The one bold element on the page: a lit amber key. */
+  .plugin-downloads {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .plugin-build {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  /* Every build gets a key; the one for the visitor's system is lit amber and
+     is the page's one bold element. The others are amber outlines. */
   .plugin-download {
     display: inline-flex;
     align-items: center;
@@ -100,18 +144,28 @@ const isIllustration = plugin.heroImageKind === 'illustration';
     font-family: var(--font-display);
     font-size: 1rem;
     letter-spacing: 0.04em;
-    color: hsl(var(--background));
-    background: hsl(var(--primary));
+    color: hsl(var(--primary));
+    background: transparent;
     border: var(--rule-medium) solid hsl(var(--primary));
-    box-shadow: var(--phosphor-glow);
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease;
   }
 
   .plugin-download:hover {
-    background: transparent;
+    background: hsl(var(--primary) / 0.12);
     color: hsl(var(--primary));
     text-decoration: none;
+  }
+
+  .plugin-download.is-primary {
+    color: hsl(var(--background));
+    background: hsl(var(--primary));
+    box-shadow: var(--phosphor-glow);
+  }
+
+  .plugin-download.is-primary:hover {
+    background: transparent;
+    color: hsl(var(--primary));
   }
 
   .plugin-download:focus-visible {
@@ -120,7 +174,6 @@ const isIllustration = plugin.heroImageKind === 'illustration';
   }
 
   .plugin-download-meta {
-    margin: 1rem 0 0.35rem;
     font-size: 0.9rem;
     color: hsl(var(--muted-foreground));
   }
