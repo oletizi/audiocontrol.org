@@ -26,9 +26,9 @@ knownLimits:
 order: 1
 ---
 
-A-Type noise reduction is a hardware encoding and decoding system originally intended to reduce the noise of magnetic tape recordings. It soon found itself (ab)used by studio engineers to add air and presence to vocals and other sources by using only the encoder part—which, among other effects, boosts high frequencies in a particularly pleasing, shimmery way.
+[A-Type noise reduction](https://en.wikipedia.org/wiki/Dolby_noise-reduction_system#Dolby_A) is a hardware encoding and decoding system originally intended to reduce the noise of magnetic tape recordings. It soon found itself (ab)used by studio engineers to add air and presence to vocals and other sources by using only the encoder part—which, among other effects, boosts high frequencies in a particularly pleasing, shimmery way.
 
-Avant-garde radio storyteller Joe Frank used it to enhance the otherworldliness of his often dark, surreal audio experiments.
+Avant-garde radio storyteller [Joe Frank](https://www.youtube.com/@JoeFrankOfficial) used it to enhance the otherworldliness of his often dark, surreal audio experiments.
 
 The A-Type encoder has been available as software emulation for a while, but I wasn’t able to find a free, open source implementation. So, I asked Claude to build one for me. I was curious to see if it could figure out how to model the circuit and reduce it to an implementation suitable for an audio plugin.
 
