@@ -3,6 +3,21 @@
 This repo hosts three web properties with documented, load-bearing design discipline. Before any
 UI, visual, or design work, follow the protocol — do not drift from settled choices silently.
 
+## ALL UI/UX work goes through `frontend-design`: no exceptions
+
+**Every piece of user-facing visual or interaction work MUST be produced via the
+`frontend-design` plugin skill.** This covers pages, components, layouts, navigation, share/OG
+image layouts, image cropping and framing, and every typography, color and spacing decision, on
+all three sites.
+
+- Invoke `frontend-design` **before** writing any markup, styles or layout code.
+- No hand-rolled UI outside the skill, no ad-hoc styling, and no skipping it because a change looks
+  "simple". Simple UI is exactly where unexamined defaults set in.
+- Plans and delegation prompts for UI work name this as a required step, so sub-agents follow it
+  too.
+- The skill works *within* the per-site `DESIGN-SYSTEM.md` below; it does not override settled
+  choices.
+
 ## Read before UI work
 
 1. **Read the relevant per-site `DESIGN-SYSTEM.md`** before designing or implementing any UI:

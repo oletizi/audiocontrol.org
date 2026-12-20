@@ -1,0 +1,33 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '@/sites/audiocontrol/layouts/Layout.astro';
+import PluginHero from '@/sites/audiocontrol/components/plugins/PluginHero.astro';
+import PluginDetails from '@/sites/audiocontrol/components/plugins/PluginDetails.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('plugins');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'plugins'>;
+}
+
+const { entry } = Astro.props;
+const { heroImage, shareImage: _shareImage, ...plugin } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Layout
+  title={`${plugin.name} — experimental plugin | audiocontrol.org`}
+  description={plugin.description}
+  image={`/images/og/plugins-${entry.id}.png`}
+>
+  <PluginHero plugin={plugin} heroImage={heroImage} />
+  <PluginDetails plugin={plugin}>
+    <Content />
+  </PluginDetails>
+</Layout>

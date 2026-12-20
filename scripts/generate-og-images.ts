@@ -3,17 +3,19 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import type { PageConfig } from './og/page-config';
+import { loadPluginOgPages } from './og/plugin-pages';
+import { fetchFont } from './og/font';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
 
-// Fetch Inter font from Google Fonts (satori needs TTF, not woff2)
-async function loadInterFont(): Promise<ArrayBuffer> {
-  const response = await fetch(
-    'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZFhjQ.ttf'
-  );
-  return response.arrayBuffer();
-}
+// Height of the dimmed band behind share-card text over an image (lower third plus a margin).
+const LOWER_BAND_HEIGHT = 250;
+
+// Inter from Google Fonts (satori needs TTF, not woff2)
+const INTER_TTF_URL =
+  'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZFhjQ.ttf';
 
 // Convert favicon SVG to PNG data URI for embedding in satori
 async function loadLogoDataUri(): Promise<string> {
@@ -25,11 +27,9 @@ async function loadLogoDataUri(): Promise<string> {
   return `data:image/png;base64,${pngBuffer.toString('base64')}`;
 }
 
-interface PageConfig {
-  slug: string;
-  title: string;
-  subtitle?: string;
-  backgroundImage?: string; // Path relative to public/
+/** Absolute path of a file under the audiocontrol site's `public/` folder. */
+function publicPath(relative: string): string {
+  return join(rootDir, 'src/sites/audiocontrol/public', relative);
 }
 
 // Define pages that need OG images
@@ -39,70 +39,70 @@ const pages: PageConfig[] = [
     slug: 'index',
     title: 'audiocontrol.org',
     subtitle: 'Free Web Editors for Vintage Roland & Akai Samplers and Synthesizers',
-    backgroundImage: 'images/s330-screenshot.png',
+    backgroundImage: publicPath('images/s330-screenshot.png'),
   },
   // Blog posts
   {
     slug: 'blog-free-roland-s330-sampler-editor',
     title: 'A Free, Open Source Web Editor for the Roland S-330 Sampler',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   {
     slug: 'blog-roland-s-series-samplers',
     title: 'The Roland S-Series Samplers',
     subtitle: 'A Complete Guide to the S-330, S-550, S-770, and W-30',
-    backgroundImage: 'images/s550-thumbnail.jpg',
+    backgroundImage: publicPath('images/s550-thumbnail.jpg'),
   },
   {
     slug: 'blog-roland-s330-sampler-editor-feb-2026-update',
     title: "What's New in the Roland S-330 Web Editor",
     subtitle: 'February 2026 Update',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   // Hardware pages
   {
     slug: 'roland-s330',
     title: 'Roland S-330',
     subtitle: '12-bit Rack Sampler (1987)',
-    backgroundImage: 'images/s330-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-thumbnail.jpg'),
   },
   {
     slug: 'roland-s550',
     title: 'Roland S-550',
     subtitle: '12-bit Sampler with Video Output (1987)',
-    backgroundImage: 'images/s550-thumbnail.jpg',
+    backgroundImage: publicPath('images/s550-thumbnail.jpg'),
   },
   {
     slug: 'roland-s770',
     title: 'Roland S-770',
     subtitle: '16-bit Professional Sampler (1989)',
-    backgroundImage: 'images/s770-thumbnail.jpg',
+    backgroundImage: publicPath('images/s770-thumbnail.jpg'),
   },
   {
     slug: 'roland-w30',
     title: 'Roland W-30',
     subtitle: 'Music Workstation (1989)',
-    backgroundImage: 'images/w30-thumbnail.jpg',
+    backgroundImage: publicPath('images/w30-thumbnail.jpg'),
   },
   // Docs
   {
     slug: 'docs-roland-samplers-s-330',
     title: 'Roland S-330 Documentation',
     subtitle: 'Technical Reference & User Guide',
-    backgroundImage: 'images/s330-editor-thumbnail.jpg',
+    backgroundImage: publicPath('images/s330-editor-thumbnail.jpg'),
   },
   // Accessories
   {
     slug: 'roland-s330-mu-1-mouse',
     title: 'Roland MU-1 Mouse',
     subtitle: 'Mouse Controller for S-330',
-    backgroundImage: 'images/mu-1-thumbnail.jpg',
+    backgroundImage: publicPath('images/mu-1-thumbnail.jpg'),
   },
   {
     slug: 'roland-s330-rc-100',
     title: 'Roland RC-100',
     subtitle: 'Remote Controller for S-330',
-    backgroundImage: 'images/rc-100-thumbnail.jpg',
+    backgroundImage: publicPath('images/rc-100-thumbnail.jpg'),
   },
 ];
 
@@ -119,32 +119,51 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          background: hasBackground
-            ? 'radial-gradient(ellipse 120% 100% at 30% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0.2) 70%, transparent 100%)'
-            : '#0a0a0a',
-          padding: '60px 80px',
+          // Over an image, the text sits in the bottom third, just above the
+          // wordmark, so the centre of the image stays clear.
+          justifyContent: hasBackground ? 'flex-end' : 'center',
+          background: hasBackground ? 'transparent' : '#0a0a0a',
+          padding: hasBackground ? '60px 80px 116px' : '60px 80px',
           fontFamily: 'Inter',
         },
         children: [
+          // Over an image, a vertical gradient confined to the lower third dims
+          // only the band behind the text; the rest of the image is untouched.
+          hasBackground
+            ? {
+                type: 'div',
+                props: {
+                  style: {
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: `${LOWER_BAND_HEIGHT}px`,
+                    background:
+                      'linear-gradient(180deg, rgba(10, 8, 6, 0) 0%, rgba(10, 8, 6, 0.45) 30%, rgba(10, 8, 6, 0.65) 100%)',
+                  },
+                },
+              }
+            : null,
           {
             type: 'div',
             props: {
               style: {
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '20px',
+                gap: hasBackground ? '12px' : '20px',
               },
               children: [
                 {
                   type: 'div',
                   props: {
                     style: {
-                      fontSize: page.subtitle ? '52px' : '60px',
+                      fontSize: hasBackground ? '46px' : page.subtitle ? '52px' : '60px',
                       fontWeight: 700,
                       color: '#e0e0e0',
+                      textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                       lineHeight: 1.2,
-                      maxWidth: '1000px',
+                      maxWidth: hasBackground ? '1040px' : '1000px',
                     },
                     children: page.title,
                   },
@@ -154,10 +173,12 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                       type: 'div',
                       props: {
                         style: {
-                          fontSize: '32px',
+                          fontSize: hasBackground ? '28px' : '32px',
                           fontWeight: 700,
-                          color: '#666666',
+                          color: '#b8aea2',
+                          textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                           lineHeight: 1.3,
+                          maxWidth: hasBackground ? '1040px' : '1000px',
                         },
                         children: page.subtitle,
                       },
@@ -196,7 +217,8 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
                     style: {
                       fontSize: '24px',
                       fontWeight: 700,
-                      color: '#666666',
+                      color: hasBackground ? '#b8aea2' : '#666666',
+                      textShadow: hasBackground ? '0 2px 14px rgba(10, 8, 6, 0.9), 0 0 4px rgba(10, 8, 6, 0.7)' : 'none',
                     },
                     children: 'audiocontrol.org',
                   },
@@ -204,7 +226,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
               ],
             },
           },
-        ],
+        ].filter(Boolean),
       },
     },
     {
@@ -230,7 +252,7 @@ async function generateOgImage(page: PageConfig, fontData: ArrayBuffer, logoData
 
   if (page.backgroundImage) {
     // Composite text overlay on top of background image
-    const backgroundPath = join(rootDir, 'public', page.backgroundImage);
+    const backgroundPath = page.backgroundImage;
     const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
 
     png = await sharp(backgroundPath)
@@ -251,16 +273,20 @@ async function main(): Promise<void> {
   console.log('Generating OG images...\n');
 
   console.log('Loading font...');
-  const fontData = await loadInterFont();
+  const fontData = await fetchFont(INTER_TTF_URL);
 
   console.log('Loading logo...');
   const logoDataUri = await loadLogoDataUri();
 
-  for (const page of pages) {
+  const pluginPages = loadPluginOgPages(join(rootDir, 'src/sites/audiocontrol/content/plugins'));
+  for (const page of [...pages, ...pluginPages]) {
     await generateOgImage(page, fontData, logoDataUri);
   }
 
   console.log('\nDone!');
 }
 
-main().catch(console.error);
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

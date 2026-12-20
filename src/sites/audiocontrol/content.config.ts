@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { pluginFactsSchema } from '@/sites/audiocontrol/lib/plugins';
 
 /**
  * Blog entries live as directories at `content/blog/<slug>/index.md`
@@ -42,4 +43,23 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+/**
+ * acfx plugin landing pages: `content/plugins/<slug>/index.md`, with the
+ * hero and share images co-located. The facts schema lives in
+ * `lib/plugins.ts` so the standalone OG-image script validates the same
+ * entries; this collection adds the image fields.
+ */
+const plugins = defineCollection({
+  loader: glob({
+    pattern: '*/index.md',
+    base: './src/sites/audiocontrol/content/plugins',
+    generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
+  }),
+  schema: ({ image }) =>
+    pluginFactsSchema.extend({
+      heroImage: image(),
+      shareImage: image(),
+    }),
+});
+
+export const collections = { blog, plugins };
