@@ -26,10 +26,14 @@ knownLimits:
 order: 1
 ---
 
-An A-type noise-reduction encoder. Four bands — below 80 Hz, 80 Hz to 3 kHz, above 3 kHz, above 9.6 kHz — each compressing on its own. This build encodes only; there is no decoder yet.
+A-Type noise reduction is a hardware encoding and decoding system originally intended to reduce the noise of magnetic tape recordings. It soon found itself (ab)used by studio engineers to add air and presence to vocals and other sources by using only the encoder part—which, among other effects, boosts high frequencies in a particularly pleasing, shimmery way.
 
-**Level match.** On by default. With NR out, the dry signal is raised or lowered to the encoded signal's K-weighted short-term loudness, so switching NR in and out compares sound, not volume. The encoded sound is never changed. The readout shows the gain applied ("match +3.1 dB"), and "limit" beyond ±48 dB. Your DAW's own bypass is matched in AU and VST3.
+Avant-garde radio storyteller Joe Frank used it to enhance the otherworldliness of his often dark, surreal audio experiments.
 
-**Band lamps.** A lit band button is on. The glow around its edge and its warming centre show how hard that band is compressing. A band at rest is steadily lit with no glow.
+The A-Type encoder has been available as software emulation for a while, but I wasn’t able to find a free, open source implementation. So, I asked Claude to build one for me. I was curious to see if it could figure out how to model the circuit and reduce it to an implementation suitable for an audio plugin.
 
-The panel carries NR in-out, the four band buttons, Input, Output, Amount and Reference, level and reference meters, and presets. An advanced drawer holds the detector and link controls, and shows the build ID so you can confirm which build your DAW has loaded.
+I was pleasantly surprised this morning that it actually sounds great. I don’t have an original unit to compare it to, but to my ears it stacks up remarkably well to the commercial offerings I’ve tried.
+
+And, you can just use this version for free without any DRM or marketing nonsense.
+
+My ultimate goal is to be able to switch over to Linux and 100% FOSS audio software over the next few years. This is but one brick in that road.
