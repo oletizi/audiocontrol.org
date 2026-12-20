@@ -11,7 +11,6 @@ Template:
 
 → Editor: https://audiocontrol.org/[device]/editor
 → Source: https://github.com/audiocontrol-org
-→ Discord: https://discord.gg/...
 
 [Optional: second paragraph for technical notes or next steps.]
 ```
@@ -90,7 +89,7 @@ Short, terse, service-manual. One line per change.
 - Docs: added MESA II protocol notes under /docs/akai/s3000xl/.
 ```
 
-## Commit-message-style announcements (Discord, Mastodon, BlueSky)
+## Commit-message-style announcements (Mastodon, BlueSky)
 
 One line. Optionally a second line for the link.
 
